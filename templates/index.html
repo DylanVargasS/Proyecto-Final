@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explorador de Películas y Series</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Explorador de Películas y Series</h1>
+        <nav>
+            <form action="{{ url_for('search_results') }}" method="get" class="search-bar">
+                <input type="text" name="query" placeholder="Buscar películas o series..." required>
+                <button type="submit">Buscar</button>
+            </form>
+        </nav>
+    </header>
+
+    <main>
+        <section class="filters">
+            <h2>Películas Populares</h2>
+            <form action="{{ url_for('index') }}" method="get" class="genre-filter">
+                <label for="genre-select">Filtrar por Género:</label>
+                <select id="genre-select" name="genre" onchange="this.form.submit()">
+                    <option value="">Todos los Géneros</option>
+                    {% for genre_id, genre_name in all_genres %}
+                        <option value="{{ genre_id }}" {% if selected_genre_id == genre_id %}selected{% endif %}>
+                            {{ genre_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </section>
+
+        <section class="movie-list">
+            {% if movies %}
+                {% for movie in movies %}
+                    <div class="movie-card">
+                        <a href="{{ url_for('movie_details', movie_id=movie.id) }}">
+                            <img src="{{ movie.get_full_poster_url(image_base_url) }}" alt="{{ movie.title }} Poster">
+                            <h3>{{ movie.title }} ({{ movie.get_release_year() }})</h3>
+                        </a>
+                        <p>Calificación: {{ movie.vote_average | round(1) }}/10</p>
+                        {# Los géneros aquí son solo IDs, no los nombres completos #}
+                        {# Puedes agregar un tooltip o un enlace para ver los géneros si lo deseas #}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No se encontraron películas populares.</p>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2023 Explorador de Películas y Series. Datos proporcionados por <a href="https://www.themoviedb.org/" target="_blank">TMDB</a>.</p>
+    </footer>
+</body>
+</html>

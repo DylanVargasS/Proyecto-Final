@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ movie.title }} - Detalles</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Detalles de la Película/Serie</h1>
+        <nav>
+            <a href="{{ url_for('index') }}" class="back-button">Volver a Inicio</a>
+        </nav>
+    </header>
+
+    <main class="movie-detail-container">
+        <div class="movie-poster">
+            <img src="{{ movie.get_full_poster_url(image_base_url) }}" alt="{{ movie.title }} Poster">
+        </div>
+        <div class="movie-info">
+            <h2>{{ movie.title }} ({{ movie.get_release_year() }})</h2>
+            <p><strong>Calificación:</strong> {{ movie.vote_average | round(1) }}/10</p>
+            <p><strong>Fecha de Lanzamiento:</strong> {{ movie.release_date }}</p>
+            <p><strong>Géneros:</strong>
+                {% if movie_genres_names %}
+                    {{ movie_genres_names | join(', ') }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </p>
+            <p><strong>Sinopsis:</strong> {{ movie.overview }}</p>
+
+            {% if movie.cast %}
+                <h3>Elenco Principal:</h3>
+                <ul class="cast-list">
+                    {% for member in movie.cast[:5] %} {# Mostrar los primeros 5 miembros del elenco #}
+                        <li>{{ member.name }} {% if member.character %}({{ member.character }}){% endif %}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2023 Explorador de Películas y Series. Datos proporcionados por <a href="https://www.themoviedb.org/" target="_blank">TMDB</a>.</p>
+    </footer>
+</body>
+</html>
